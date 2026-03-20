@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Aya! 🎆</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(circle, #200122, #6f0000);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+        cursor: pointer;
+        color: white;
+    }
+
+    /* الكيكة */
+    .cake { position: relative; width: 200px; height: 180px; margin-bottom: 20px; }
+    .layer {
+        position: absolute;
+        width: 200px; height: 40px;
+        border-radius: 10px; left: 0;
+        opacity: 0; transform: translateY(50px);
+        animation: show 1s forwards;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .layer1 { bottom: 0; background: #ff6f61; animation-delay: 0.5s; }
+    .layer2 { bottom: 45px; background: #ff8a65; animation-delay: 1.5s; width: 180px; left: 10px; }
+    .layer3 { bottom: 90px; background: #ffab91; animation-delay: 2.5s; width: 160px; left: 20px; }
+
+    .candle {
+        position: absolute; width: 10px; height: 40px;
+        background: white; left: 95px; bottom: 135px;
+        opacity: 0; animation: show 1s forwards 3.5s;
+    }
+    .flame {
+        width: 12px; height: 12px;
+        background: #ffeb3b; border-radius: 50% 50% 20% 20%;
+        position: absolute; top: -12px; left: -1px;
+        box-shadow: 0 0 15px #ff9800, 0 0 25px #ff9800;
+        animation: flicker 0.5s infinite alternate;
+    }
+
+    .title-text {
+        font-size: 2.5em;
+        color: #fce4ec;
+        text-shadow: 0 0 10px #c2185b;
+        opacity: 0;
+        transform: scale(0.5);
+        animation: popIn 1s forwards 4.5s;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    #typing-text {
+        font-size: 1.4em;
+        color: #ffeb3b;
+        text-align: center;
+        min-height: 1.6em;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        font-style: italic;
+    }
+
+    #playHint {
+        position: fixed; bottom: 30px;
+        padding: 12px 25px;
+        background: rgba(194, 24, 91, 0.6);
+        border-radius: 50px;
+        font-size: 1.1em;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes show { to { opacity: 1; transform: translateY(0); } }
+    @keyframes flicker { from { transform: scale(1); } to { transform: scale(1.1); } }
+    @keyframes popIn { to { opacity: 1; transform: scale(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+</head>
+<body onclick="startTheParty()">
+
+    <div class="cake">
+        <div class="layer layer1"></div>
+        <div class="layer layer2"></div>
+        <div class="layer layer3"></div>
+        <div class="candle"><div class="flame"></div></div>
+    </div>
+
+    <div class="title-text">Happy Birthday Aya! 👑</div>
+    <div id="typing-text"></div>
+
+    <div id="playHint">Tap anywhere to start the surprise! 🥳✨</div>
+
+    <audio id="birthdayMusic" loop>
+        <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_73147814c8.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let partyStarted = false;
+        const message = "I hope your days are as beautiful as you are.. ✨💖";
+
+        function startTheParty() {
+            const audio = document.getElementById("birthdayMusic");
+            
+            // محاولة تشغيل الصوت فور الضغط
+            audio.play().catch(e => console.log("Audio waiting for interaction"));
+
+            if (partyStarted) return;
+            partyStarted = true;
+            document.getElementById("playHint").style.display = "none";
+
+            // إطلاق الألعاب النارية
+            const duration = 15 * 1000;
+            const animationEnd = Date.now() + duration;
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+if (timeLeft <= 0) return clearInterval(interval);
+
+                confetti({
+                    particleCount: 45,
+                    startVelocity: 35,
+                    spread: 360,
+                    origin: { x: Math.random(), y: Math.random() - 0.2 }
+                });
+            }, 300);
+
+            // انفجار صعاديات جانبي
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+            // بدء تأثير الكتابة بعد 5 ثواني
+            setTimeout(() => {
+                typeWriter(message, "typing-text");
+            }, 5500);
+        }
+
+        function typeWriter(text, elementId) {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, 80); 
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
